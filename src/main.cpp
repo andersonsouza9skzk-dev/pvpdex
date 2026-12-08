@@ -35,7 +35,7 @@ int main(int, char**)
     //ImGui_ImplWin32_EnableDpiAwareness();
     WNDCLASSEXW wc = { sizeof(wc), CS_CLASSDC, WndProc, 0L, 0L, GetModuleHandle(nullptr), nullptr, nullptr, nullptr, nullptr, L"ImGui Example", nullptr };
     ::RegisterClassExW(&wc);
-    HWND hwnd = ::CreateWindowW(wc.lpszClassName, L"pvpdex", WS_POPUP, 100, 100, 800, 520, nullptr, nullptr, wc.hInstance, nullptr);
+    HWND hwnd = ::CreateWindowW(wc.lpszClassName, L"pvpdex", WS_POPUP, 100, 100, 860, 560, nullptr, nullptr, wc.hInstance, nullptr);
 
     // Initialize Direct3D
     if (!CreateDeviceD3D(hwnd))
@@ -71,7 +71,7 @@ style.FrameBorderSize = 0.0f;
 style.WindowPadding = ImVec2(18, 18);
 style.ChildBorderSize = 0;
 style.ChildRounding = 14;
-style.FrameRounding = 10;
+style.FrameRounding = 14;
 style.FramePadding = ImVec2(12, 8);
 style.ItemSpacing = ImVec2(10, 12);
 
