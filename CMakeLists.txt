@@ -15,9 +15,10 @@ FetchContent_Declare(
 
 FetchContent_MakeAvailable(imgui)
 
-add_executable(Secret WIN32
+add_executable(Secret
     src/main.cpp
     ${imgui_SOURCE_DIR}/imgui.cpp
+    ${imgui_SOURCE_DIR}/imgui_demo.cpp
     ${imgui_SOURCE_DIR}/imgui_draw.cpp
     ${imgui_SOURCE_DIR}/imgui_tables.cpp
     ${imgui_SOURCE_DIR}/imgui_widgets.cpp
