@@ -57,6 +57,31 @@ int main(int, char**)
 
     // Setup Dear ImGui style
     ImGui::StyleColorsDark();
+
+ImGuiStyle& style = ImGui::GetStyle();
+
+style.WindowRounding = 12.0f;
+style.ChildRounding = 8.0f;
+style.FrameRounding = 6.0f;
+style.GrabRounding = 6.0f;
+style.ScrollbarRounding = 8.0f;
+style.WindowBorderSize = 0.0f;
+style.FrameBorderSize = 0.0f;
+style.WindowPadding = ImVec2(18, 18);
+style.FramePadding = ImVec2(12, 8);
+style.ItemSpacing = ImVec2(10, 12);
+
+ImVec4* c = style.Colors;
+
+c[ImGuiCol_WindowBg] = ImVec4(0.045f, 0.045f, 0.055f, 1);
+c[ImGuiCol_ChildBg] = ImVec4(0.075f, 0.075f, 0.09f, 1);
+c[ImGuiCol_FrameBg] = ImVec4(0.12f, 0.12f, 0.15f, 1);
+c[ImGuiCol_Button] = ImVec4(0.12f, 0.12f, 0.15f, 1);
+c[ImGuiCol_ButtonHovered] = ImVec4(0.32f, 0.23f, 0.48f, 1);
+c[ImGuiCol_ButtonActive] = ImVec4(0.48f, 0.32f, 0.75f, 1);
+c[ImGuiCol_CheckMark] = ImVec4(0.65f, 0.48f, 1.0f, 1);
+c[ImGuiCol_SliderGrab] = ImVec4(0.65f, 0.48f, 1.0f, 1);
+c[ImGuiCol_Header] = ImVec4(0.25f, 0.18f, 0.38f, 1);
     //ImGui::StyleColorsLight();
 
     // Setup Platform/Renderer backends
