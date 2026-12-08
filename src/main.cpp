@@ -45,7 +45,12 @@ int main(int, char**)
         return 1;
     }
 
-    // Show the window
+    // Global menu toggle; no game memory access.
+    if (!RegisterHotKey(hwnd, 1, MOD_NOREPEAT, VK_INSERT)) {
+        MessageBoxW(hwnd, L"INSERT is already registered by another application.", L"pvpdex", MB_OK | MB_ICONERROR);
+        CleanupDeviceD3D(); DestroyWindow(hwnd); UnregisterClassW(wc.lpszClassName, wc.hInstance); return 1;
+    }
+    SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
     ::ShowWindow(hwnd, SW_SHOWDEFAULT);
     ::UpdateWindow(hwnd);
 
@@ -117,6 +122,11 @@ c[ImGuiCol_Header] = ImVec4(0.25f, 0.18f, 0.38f, 1);
         MSG msg;
         while (::PeekMessage(&msg, nullptr, 0U, 0U, PM_REMOVE))
         {
+            if (msg.message == WM_HOTKEY && msg.wParam == 1) {
+                if (IsWindowVisible(hwnd) && !IsIconic(hwnd)) ShowWindow(hwnd, SW_HIDE);
+                else { ShowWindow(hwnd, SW_RESTORE); SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW); SetForegroundWindow(hwnd); }
+                continue;
+            }
             ::TranslateMessage(&msg);
             ::DispatchMessage(&msg);
             if (msg.message == WM_QUIT)
@@ -124,6 +134,8 @@ c[ImGuiCol_Header] = ImVec4(0.25f, 0.18f, 0.38f, 1);
         }
         if (done)
             break;
+
+        if (!IsWindowVisible(hwnd) || IsIconic(hwnd)) { Sleep(25); continue; }
 
         // Handle window being minimized or screen locked
         if (g_SwapChainOccluded && g_pSwapChain->Present(0, DXGI_PRESENT_TEST) == DXGI_STATUS_OCCLUDED)
@@ -155,7 +167,7 @@ c[ImGuiCol_Header] = ImVec4(0.25f, 0.18f, 0.38f, 1);
         ImGui::SameLine();
         ImGui::TextDisabled(" / PRIVATE EDITION");
         ImGui::SameLine(ImGui::GetWindowWidth() - 100);
-        if (ImGui::Button("_", ImVec2(32, 28))) ShowWindow(hwnd, SW_MINIMIZE);
+        if (ImGui::Button("_", ImVec2(32, 28))) ShowWindow(hwnd, SW_HIDE);
         ImGui::SameLine();
         if (ImGui::Button("X", ImVec2(32, 28))) done = true;
         ImGui::Separator();
@@ -181,7 +193,7 @@ c[ImGuiCol_Header] = ImVec4(0.25f, 0.18f, 0.38f, 1);
         switch (tab) {
         case 0:
             ImGui::Text("Minecraft Java 1.8.9");
-            ImGui::TextDisabled("CMClient profile - standalone");
+            ImGui::TextDisabled("CMClient profile - external companion");
             ImGui::Spacing();
             ImGui::Text("LOCAL PRACTICE");
             ImGui::TextDisabled("Manual speed test and interface settings");
@@ -211,7 +223,7 @@ c[ImGuiCol_Header] = ImVec4(0.25f, 0.18f, 0.38f, 1);
             ImGui::Checkbox("Vertical sync", &vsync);
             break;
         case 3:
-            ImGui::TextWrapped("Drag the top bar to move the window. Use the top-right buttons to minimize or close.");
+            ImGui::TextWrapped("INSERT: show or hide the menu globally. Drag the top bar to move it. Use Minecraft in windowed mode.");
             break;
         case 4:
             ImGui::ColorEdit3("Accent color", accent, ImGuiColorEditFlags_NoInputs);
@@ -220,7 +232,7 @@ c[ImGuiCol_Header] = ImVec4(0.25f, 0.18f, 0.38f, 1);
         }
         ImGui::EndChild();
         ImGui::Separator();
-        ImGui::TextDisabled("pvpdex / v3.0");
+        ImGui::TextDisabled("pvpdex / v4.0");
         if (showFps) { ImGui::SameLine(); ImGui::TextDisabled("%.0f UI FPS", io.Framerate); }
         ImGui::End();
         ImGui::GetStyle().Colors[ImGuiCol_SliderGrab] = ImVec4(accent[0], accent[1], accent[2], 1);
@@ -240,6 +252,7 @@ c[ImGuiCol_Header] = ImVec4(0.25f, 0.18f, 0.38f, 1);
         g_SwapChainOccluded = (hr == DXGI_STATUS_OCCLUDED);
     }
 
+    UnregisterHotKey(hwnd, 1);
     // Cleanup
     ImGui_ImplDX11_Shutdown();
     ImGui_ImplWin32_Shutdown();
