@@ -30,11 +30,12 @@ LRESULT WINAPI WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 // Main code
 int main(int, char**)
 {
+    ::FreeConsole();
     // Create application window
     //ImGui_ImplWin32_EnableDpiAwareness();
     WNDCLASSEXW wc = { sizeof(wc), CS_CLASSDC, WndProc, 0L, 0L, GetModuleHandle(nullptr), nullptr, nullptr, nullptr, nullptr, L"ImGui Example", nullptr };
     ::RegisterClassExW(&wc);
-    HWND hwnd = ::CreateWindowW(wc.lpszClassName, L"Dear ImGui DirectX11 Example", WS_OVERLAPPEDWINDOW, 100, 100, 1280, 800, nullptr, nullptr, wc.hInstance, nullptr);
+    HWND hwnd = ::CreateWindowW(wc.lpszClassName, L"pvpdex", WS_POPUP, 100, 100, 720, 460, nullptr, nullptr, wc.hInstance, nullptr);
 
     // Initialize Direct3D
     if (!CreateDeviceD3D(hwnd))
@@ -88,26 +89,15 @@ c[ImGuiCol_Header] = ImVec4(0.25f, 0.18f, 0.38f, 1);
     ImGui_ImplWin32_Init(hwnd);
     ImGui_ImplDX11_Init(g_pd3dDevice, g_pd3dDeviceContext);
 
-    // Load Fonts
-    // - If no fonts are loaded, dear imgui will use the default font. You can also load multiple fonts and use ImGui::PushFont()/PopFont() to select them.
-    // - AddFontFromFileTTF() will return the ImFont* so you can store it if you need to select the font among multiple.
-    // - If the file cannot be loaded, the function will return a nullptr. Please handle those errors in your application (e.g. use an assertion, or display an error and quit).
-    // - The fonts will be rasterized at a given size (w/ oversampling) and stored into a texture when calling ImFontAtlas::Build()/GetTexDataAsXXXX(), which ImGui_ImplXXXX_NewFrame below will call.
-    // - Use '#define IMGUI_ENABLE_FREETYPE' in your imconfig file to use Freetype for higher quality font rendering.
-    // - Read 'docs/FONTS.md' for more instructions and details.
-    // - Remember that in C/C++ if you want to include a backslash \ in a string literal you need to write a double backslash \\ !
-    //io.Fonts->AddFontDefault();
-    //io.Fonts->AddFontFromFileTTF("c:\\Windows\\Fonts\\segoeui.ttf", 18.0f);
-    //io.Fonts->AddFontFromFileTTF("../../misc/fonts/DroidSans.ttf", 16.0f);
-    //io.Fonts->AddFontFromFileTTF("../../misc/fonts/Roboto-Medium.ttf", 16.0f);
-    //io.Fonts->AddFontFromFileTTF("../../misc/fonts/Cousine-Regular.ttf", 15.0f);
-    //ImFont* font = io.Fonts->AddFontFromFileTTF("c:\\Windows\\Fonts\\ArialUni.ttf", 18.0f, nullptr, io.Fonts->GetGlyphRangesJapanese());
-    //IM_ASSERT(font != nullptr);
-
-    // Our state
-    bool show_demo_window = true;
-    bool show_another_window = false;
-    ImVec4 clear_color = ImVec4(0.45f, 0.55f, 0.60f, 1.00f);
+    io.IniFilename = nullptr;
+    if (GetFileAttributesW(L"C:\\Windows\\Fonts\\segoeui.ttf") != INVALID_FILE_ATTRIBUTES)
+        io.Fonts->AddFontFromFileTTF("C:\\Windows\\Fonts\\segoeui.ttf", 18.0f);
+    else
+        io.Fonts->AddFontDefault();
+    ImVec4 clear_color(0.045f, 0.045f, 0.055f, 1.0f);
+    int tab = 0;
+    bool showFps = true;
+    float accent[3] = {0.65f, 0.48f, 1.0f};
 
     // Main loop
     bool done = false;
@@ -148,42 +138,55 @@ c[ImGuiCol_Header] = ImVec4(0.25f, 0.18f, 0.38f, 1);
         ImGui_ImplWin32_NewFrame();
         ImGui::NewFrame();
 
-        // 1. Show the big demo window (Most of the sample code is in ImGui::ShowDemoWindow()! You can browse its code to learn more about Dear ImGui!).
-        if (show_demo_window)
-            ImGui::ShowDemoWindow(&show_demo_window);
-
-        // 2. Show a simple window that we create ourselves. We use a Begin/End pair to create a named window.
-        {
-            static float f = 0.0f;
-            static int counter = 0;
-
-            ImGui::Begin("Hello, world!");                          // Create a window called "Hello, world!" and append into it.
-
-            ImGui::Text("This is some useful text.");               // Display some text (you can use a format strings too)
-            ImGui::Checkbox("Demo Window", &show_demo_window);      // Edit bools storing our window open/close state
-            ImGui::Checkbox("Another Window", &show_another_window);
-
-            ImGui::SliderFloat("float", &f, 0.0f, 1.0f);            // Edit 1 float using a slider from 0.0f to 1.0f
-            ImGui::ColorEdit3("clear color", (float*)&clear_color); // Edit 3 floats representing a color
-
-            if (ImGui::Button("Button"))                            // Buttons return true when clicked (most widgets return true when edited/activated)
-                counter++;
-            ImGui::SameLine();
-            ImGui::Text("counter = %d", counter);
-
-            ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / io.Framerate, io.Framerate);
-            ImGui::End();
+        ImGui::SetNextWindowPos(ImVec2(0, 0));
+        ImGui::SetNextWindowSize(io.DisplaySize);
+        ImGui::Begin("pvpdex", nullptr, ImGuiWindowFlags_NoDecoration |
+            ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings);
+        ImGui::TextColored(ImVec4(accent[0], accent[1], accent[2], 1), "P V P D E X");
+        ImGui::SameLine();
+        ImGui::TextDisabled(" / PRIVATE EDITION");
+        ImGui::SameLine(ImGui::GetWindowWidth() - 100);
+        if (ImGui::Button("_", ImVec2(32, 28))) ShowWindow(hwnd, SW_MINIMIZE);
+        ImGui::SameLine();
+        if (ImGui::Button("X", ImVec2(32, 28))) done = true;
+        ImGui::Separator();
+        ImGui::BeginChild("Sidebar", ImVec2(155, -35), ImGuiChildFlags_Borders);
+        ImGui::TextDisabled("WORKSPACE");
+        const char* tabs[] = {"Dashboard", "Visuals", "Controls", "Settings"};
+        for (int i = 0; i < 4; ++i)
+            if (ImGui::Selectable(tabs[i], tab == i, 0, ImVec2(0, 38))) tab = i;
+        ImGui::EndChild();
+        ImGui::SameLine();
+        ImGui::BeginChild("Content", ImVec2(0, -35), ImGuiChildFlags_Borders);
+        ImGui::TextColored(ImVec4(accent[0], accent[1], accent[2], 1), "%s", tabs[tab]);
+        ImGui::Separator();
+        switch (tab) {
+        case 0:
+            ImGui::Text("Welcome to pvpdex.");
+            ImGui::Spacing();
+            ImGui::TextDisabled("CLIENT PROFILE");
+            ImGui::Text("Minecraft Java 1.8.9");
+            ImGui::Text("CMClient Edition");
+            ImGui::TextDisabled("Standalone UI - not connected");
+            break;
+        case 1:
+            ImGui::Checkbox("Show interface FPS", &showFps);
+            break;
+        case 2:
+            ImGui::Text("Drag the top bar to move the window.");
+            ImGui::Text("Use the top-right buttons to minimize or close.");
+            break;
+        case 3:
+            ImGui::ColorEdit3("Accent color", accent);
+            break;
         }
-
-        // 3. Show another simple window.
-        if (show_another_window)
-        {
-            ImGui::Begin("Another Window", &show_another_window);   // Pass a pointer to our bool variable (the window will have a closing button that will clear the bool when clicked)
-            ImGui::Text("Hello from another window!");
-            if (ImGui::Button("Close Me"))
-                show_another_window = false;
-            ImGui::End();
-        }
+        ImGui::EndChild();
+        ImGui::Separator();
+        ImGui::TextDisabled("pvpdex / v1.0");
+        if (showFps) { ImGui::SameLine(); ImGui::TextDisabled("%.0f UI FPS", io.Framerate); }
+        ImGui::End();
+        ImGui::GetStyle().Colors[ImGuiCol_CheckMark] = ImVec4(accent[0], accent[1], accent[2], 1);
+        ImGui::GetStyle().Colors[ImGuiCol_Header] = ImVec4(accent[0], accent[1], accent[2], 0.35f);
 
         // Rendering
         ImGui::Render();
@@ -281,6 +284,13 @@ LRESULT WINAPI WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 
     switch (msg)
     {
+    case WM_NCHITTEST: {
+        POINT pt = { (short)LOWORD(lParam), (short)HIWORD(lParam) };
+        ScreenToClient(hWnd, &pt);
+        RECT rc; GetClientRect(hWnd, &rc);
+        if (pt.y >= 0 && pt.y < 48 && pt.x < rc.right - 110) return HTCAPTION;
+        return HTCLIENT;
+    }
     case WM_SIZE:
         if (wParam == SIZE_MINIMIZED)
             return 0;
